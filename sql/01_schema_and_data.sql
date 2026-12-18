@@ -1,0 +1,185 @@
+IF DB_ID(N'Shop_Lab1_11') IS NULL
+    CREATE DATABASE Shop_Lab1_11;
+GO
+USE Shop_Lab1_11;
+GO
+
+IF OBJECT_ID(N'dbo.Departments', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Departments (
+        DEPT_ID DECIMAL(4,0) IDENTITY(1,1) PRIMARY KEY,
+        NAME VARCHAR(20),
+        INFO VARCHAR(40)
+    );
+END;
+GO
+
+IF OBJECT_ID(N'dbo.Workers', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Workers (
+        WORKERS_ID INT PRIMARY KEY,
+        NAME VARCHAR(20),
+        ADDRESS VARCHAR(40),
+        DEPT_ID DECIMAL(4,0),
+        INFORMATION NVARCHAR(20),
+        FOREIGN KEY (DEPT_ID) REFERENCES dbo.Departments(DEPT_ID)
+    );
+END;
+GO
+
+IF OBJECT_ID(N'dbo.Goods', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Goods (
+        GOOD_ID INT PRIMARY KEY,
+        NAME VARCHAR(20),
+        PRICE FLOAT,
+        QUANTITY INT,
+        PRODUCER VARCHAR(20),
+        DEPT_ID DECIMAL(4,0),
+        DESCRIPTION NVARCHAR(50),
+        FOREIGN KEY (DEPT_ID) REFERENCES dbo.Departments(DEPT_ID)
+    );
+END;
+GO
+
+IF OBJECT_ID(N'dbo.Sales', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Sales (
+        SALE_ID INT IDENTITY(1,1) PRIMARY KEY,
+        CHECK_NO INT NOT NULL,
+        GOOD_ID INT NOT NULL,
+        DATE_SALE DATE NOT NULL,
+        QUANTITY INT,
+        FOREIGN KEY (GOOD_ID) REFERENCES dbo.Goods(GOOD_ID)
+    );
+END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Departments WHERE NAME = 'Food')
+    INSERT INTO dbo.Departments(NAME, INFO) VALUES ('Food', NULL);
+IF NOT EXISTS (SELECT 1 FROM dbo.Departments WHERE NAME = 'Drinks')
+    INSERT INTO dbo.Departments(NAME, INFO) VALUES ('Drinks', NULL);
+IF NOT EXISTS (SELECT 1 FROM dbo.Departments WHERE NAME = 'Household')
+    INSERT INTO dbo.Departments(NAME, INFO) VALUES ('Household', NULL);
+IF NOT EXISTS (SELECT 1 FROM dbo.Departments WHERE NAME = 'Electronics')
+    INSERT INTO dbo.Departments(NAME, INFO) VALUES ('Electronics', NULL);
+IF NOT EXISTS (SELECT 1 FROM dbo.Departments WHERE NAME = 'Clothes')
+    INSERT INTO dbo.Departments(NAME, INFO) VALUES ('Clothes', NULL);
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Workers WHERE WORKERS_ID = 1)
+    INSERT INTO dbo.Workers(WORKERS_ID, NAME, ADDRESS, DEPT_ID, INFORMATION)
+    SELECT 1, 'Ivan', 'Kharkiv', DEPT_ID, 'Manager' FROM dbo.Departments WHERE NAME = 'Food';
+IF NOT EXISTS (SELECT 1 FROM dbo.Workers WHERE WORKERS_ID = 2)
+    INSERT INTO dbo.Workers(WORKERS_ID, NAME, ADDRESS, DEPT_ID, INFORMATION)
+    SELECT 2, 'Olena', 'Kyiv', DEPT_ID, 'Seller' FROM dbo.Departments WHERE NAME = 'Drinks';
+IF NOT EXISTS (SELECT 1 FROM dbo.Workers WHERE WORKERS_ID = 3)
+    INSERT INTO dbo.Workers(WORKERS_ID, NAME, ADDRESS, DEPT_ID, INFORMATION)
+    SELECT 3, 'Petro', 'Kharkiv', DEPT_ID, 'Seller' FROM dbo.Departments WHERE NAME = 'Household';
+IF NOT EXISTS (SELECT 1 FROM dbo.Workers WHERE WORKERS_ID = 4)
+    INSERT INTO dbo.Workers(WORKERS_ID, NAME, ADDRESS, DEPT_ID, INFORMATION)
+    SELECT 4, 'Maria', 'Lviv', DEPT_ID, 'Seller' FROM dbo.Departments WHERE NAME = 'Electronics';
+IF NOT EXISTS (SELECT 1 FROM dbo.Workers WHERE WORKERS_ID = 5)
+    INSERT INTO dbo.Workers(WORKERS_ID, NAME, ADDRESS, DEPT_ID, INFORMATION)
+    SELECT 5, 'Anna', 'Odesa', DEPT_ID, 'Seller' FROM dbo.Departments WHERE NAME = 'Clothes';
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Goods WHERE GOOD_ID = 1)
+    INSERT INTO dbo.Goods(GOOD_ID, NAME, PRICE, QUANTITY, PRODUCER, DEPT_ID, DESCRIPTION)
+    SELECT 1, 'Milk', 40, 30, 'Farm', DEPT_ID, NULL FROM dbo.Departments WHERE NAME = 'Food';
+IF NOT EXISTS (SELECT 1 FROM dbo.Goods WHERE GOOD_ID = 2)
+    INSERT INTO dbo.Goods(GOOD_ID, NAME, PRICE, QUANTITY, PRODUCER, DEPT_ID, DESCRIPTION)
+    SELECT 2, 'Bread', 60, 20, 'Bakery', DEPT_ID, NULL FROM dbo.Departments WHERE NAME = 'Food';
+IF NOT EXISTS (SELECT 1 FROM dbo.Goods WHERE GOOD_ID = 3)
+    INSERT INTO dbo.Goods(GOOD_ID, NAME, PRICE, QUANTITY, PRODUCER, DEPT_ID, DESCRIPTION)
+    SELECT 3, 'Tea', 80, 25, 'Lipton', DEPT_ID, NULL FROM dbo.Departments WHERE NAME = 'Drinks';
+IF NOT EXISTS (SELECT 1 FROM dbo.Goods WHERE GOOD_ID = 4)
+    INSERT INTO dbo.Goods(GOOD_ID, NAME, PRICE, QUANTITY, PRODUCER, DEPT_ID, DESCRIPTION)
+    SELECT 4, 'Soap', 120, 15, 'Dove', DEPT_ID, NULL FROM dbo.Departments WHERE NAME = 'Household';
+IF NOT EXISTS (SELECT 1 FROM dbo.Goods WHERE GOOD_ID = 5)
+    INSERT INTO dbo.Goods(GOOD_ID, NAME, PRICE, QUANTITY, PRODUCER, DEPT_ID, DESCRIPTION)
+    SELECT 5, 'Headphones', 200, 10, 'Sony', DEPT_ID, NULL FROM dbo.Departments WHERE NAME = 'Electronics';
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Sales WHERE CHECK_NO = 1001)
+    INSERT INTO dbo.Sales(CHECK_NO, GOOD_ID, DATE_SALE, QUANTITY) VALUES (1001, 1, '2026-12-01', 2);
+IF NOT EXISTS (SELECT 1 FROM dbo.Sales WHERE CHECK_NO = 1002)
+    INSERT INTO dbo.Sales(CHECK_NO, GOOD_ID, DATE_SALE, QUANTITY) VALUES (1002, 1, '2026-12-02', 3);
+IF NOT EXISTS (SELECT 1 FROM dbo.Sales WHERE CHECK_NO = 1003)
+    INSERT INTO dbo.Sales(CHECK_NO, GOOD_ID, DATE_SALE, QUANTITY) VALUES (1003, 2, '2026-12-03', 5);
+IF NOT EXISTS (SELECT 1 FROM dbo.Sales WHERE CHECK_NO = 1004)
+    INSERT INTO dbo.Sales(CHECK_NO, GOOD_ID, DATE_SALE, QUANTITY) VALUES (1004, 3, '2026-12-04', 2);
+IF NOT EXISTS (SELECT 1 FROM dbo.Sales WHERE CHECK_NO = 1005)
+    INSERT INTO dbo.Sales(CHECK_NO, GOOD_ID, DATE_SALE, QUANTITY) VALUES (1005, 4, '2026-12-05', 1);
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_insert_depd
+    @new_name VARCHAR(20), @new_info VARCHAR(40)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO dbo.Departments(NAME, INFO) VALUES (@new_name, @new_info);
+END;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usr_ins_sale
+    @GoodId INT, @Check_no INT, @Quantity SMALLINT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF NOT EXISTS (SELECT 1 FROM dbo.Goods WHERE GOOD_ID = @GoodId)
+    BEGIN
+        PRINT N'Товар відсутній';
+        RETURN;
+    END;
+    INSERT INTO dbo.Sales(CHECK_NO, GOOD_ID, QUANTITY, DATE_SALE)
+    VALUES (@Check_no, @GoodId, @Quantity, GETDATE());
+END;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SetDiscount
+    @ProductName VARCHAR(20), @Discount INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF EXISTS (SELECT 1 FROM dbo.Goods WHERE NAME = @ProductName)
+    BEGIN
+        UPDATE dbo.Goods
+        SET DESCRIPTION = N'Знижка ' + CAST(@Discount AS NVARCHAR(10)) + N' %'
+        WHERE NAME = @ProductName;
+    END
+    ELSE
+        PRINT N'Товар відсутній';
+END;
+GO
+
+CREATE OR ALTER FUNCTION dbo.LESS_THAN_AVG()
+RETURNS INT
+AS
+BEGIN
+    RETURN (SELECT COUNT(*) FROM dbo.Goods WHERE PRICE < (SELECT AVG(PRICE) FROM dbo.Goods));
+END;
+GO
+
+CREATE OR ALTER FUNCTION dbo.count_goods(@new_price MONEY)
+RETURNS INT
+AS
+BEGIN
+    RETURN (SELECT COUNT(*) FROM dbo.Goods WHERE PRICE < @new_price);
+END;
+GO
+
+CREATE OR ALTER FUNCTION dbo.BestSellingGoods(@WorkerName VARCHAR(20))
+RETURNS @Result TABLE (ProductName NVARCHAR(50))
+AS
+BEGIN
+    INSERT INTO @Result
+    SELECT TOP (1) WITH TIES g.NAME
+    FROM dbo.Goods g
+    JOIN dbo.Sales s ON g.GOOD_ID = s.GOOD_ID
+    WHERE g.DEPT_ID IN (SELECT DEPT_ID FROM dbo.Workers WHERE NAME = @WorkerName)
+    GROUP BY g.GOOD_ID, g.NAME
+    ORDER BY SUM(s.QUANTITY) DESC;
+
+    IF NOT EXISTS (SELECT 1 FROM @Result)
+        INSERT INTO @Result VALUES (N'Відсутні продажі');
+    RETURN;
+END;
+GO

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop Lab - робота з SQL Server</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <h1>Shop Lab</h1>
+    {% if error %}
+      <div class="notice error" role="alert">
+        <strong>Не вдалося завантажити дані.</strong> {{ error }}
+        <p>Перевірте SQL Server, налаштування config.ini та виконайте SQL-скрипти з папки sql.</p>
+      </div>
+    {% endif %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="notice {{ category }}" role="status">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <section class="section">
+      <div class="section-heading">
+        <div><p class="eyebrow">Завдання 1</p><h2>Дані пов’язаних таблиць</h2></div>
+        <span class="badge">Shop_Lab1_11</span>
+      </div>
+      <div class="grid two">
+        <article class="card">
+          <h3>Відділи</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>ID</th><th>Відділ</th><th>Працівників</th><th>Товарів</th></tr></thead>
+            <tbody>{% for row in departments %}
+              <tr><td>{{ row.DEPT_ID }}</td><td>{{ row.NAME }}</td><td>{{ row.WorkerCount }}</td><td>{{ row.GoodsCount }}</td></tr>
+            {% else %}<tr><td colspan="4" class="empty">Немає даних</td></tr>{% endfor %}</tbody>
+          </table></div>
+        </article>
+        <article class="card">
+          <h3>Працівники та їхні відділи</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Працівник</th><th>Місто</th><th>Посада</th><th>Відділ</th></tr></thead>
+            <tbody>{% for row in workers %}
+              <tr><td>{{ row.NAME }}</td><td>{{ row.ADDRESS }}</td><td>{{ row.INFORMATION }}</td><td>{{ row.DepartmentName or "-" }}</td></tr>
+            {% else %}<tr><td colspan="4" class="empty">Немає даних</td></tr>{% endfor %}</tbody>
+          </table></div>
+        </article>
+        <article class="card">
+          <h3>Товари та відділи</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Товар</th><th>Ціна</th><th>Залишок</th><th>Відділ</th><th>Опис</th></tr></thead>
+            <tbody>{% for row in goods %}
+              <tr><td>{{ row.NAME }}</td><td>{{ "%.2f"|format(row.PRICE) }}</td><td>{{ row.QUANTITY }}</td><td>{{ row.DepartmentName or "-" }}</td><td>{{ row.DESCRIPTION or "-" }}</td></tr>
+            {% else %}<tr><td colspan="5" class="empty">Немає даних</td></tr>{% endfor %}</tbody>
+          </table></div>
+        </article>
+        <article class="card">
+          <h3>Продажі та назви товарів</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Чек</th><th>Товар</th><th>Кількість</th><th>Дата</th></tr></thead>
+            <tbody>{% for row in sales %}
+              <tr><td>{{ row.CHECK_NO }}</td><td>{{ row.ProductName }}</td><td>{{ row.QUANTITY }}</td><td>{{ row.DATE_SALE }}</td></tr>
+            {% else %}<tr><td colspan="4" class="empty">Немає даних</td></tr>{% endfor %}</tbody>
+          </table></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section grid two">
+      <article class="card">
+        <p class="eyebrow">Завдання 2 · збережена процедура</p>
+        <h2>Зареєструвати продаж</h2>
+        <p class="muted">Параметри передаються безпосередньо до <code>dbo.usr_ins_sale</code>.</p>
+        <form method="post" action="{{ url_for('actions') }}" class="form-grid">
+          <input type="hidden" name="action" value="register_sale">
+          <input type="hidden" name="price_limit" value="{{ price_limit }}">
+          <input type="hidden" name="worker_name" value="{{ worker_name }}">
+          <label>ID товару<input type="number" name="good_id" min="1" required value="1"></label>
+          <label>Номер чека<input type="number" name="check_no" min="1" required placeholder="Наприклад, 2001"></label>
+          <label>Кількість<input type="number" name="quantity" min="1" max="32767" required value="1"></label>
+          <button type="submit">Виконати процедуру</button>
+        </form>
+      </article>
+
+      <article class="card">
+        <p class="eyebrow">Завдання 3 · скалярна функція</p>
+        <h2>Товари дешевші за ціну</h2>
+        <form method="get" action="{{ url_for('index') }}" class="inline-form">
+          <label for="price_limit">Гранична ціна</label>
+          <input id="price_limit" type="number" name="price_limit" min="0" step="0.01" value="{{ price_limit }}" required>
+          <input type="hidden" name="worker_name" value="{{ worker_name }}">
+          <button type="submit">Обчислити</button>
+        </form>
+        {% if scalar_result is not none %}
+          <div class="metric"><span>Результат dbo.count_goods</span><strong>{{ scalar_result }}</strong></div>
+        {% endif %}
+      </article>
+
+      <article class="card">
+        <p class="eyebrow">Завдання 3 · таблична функція</p>
+        <h2>Найбільш продавані товари відділу</h2>
+        <form method="get" action="{{ url_for('index') }}" class="inline-form">
+          <label for="worker_name">Працівник</label>
+          <select id="worker_name" name="worker_name">
+            {% for row in workers %}
+              <option value="{{ row.NAME }}" {% if row.NAME == worker_name %}selected{% endif %}>{{ row.NAME }}</option>
+            {% endfor %}
+          </select>
+          <input type="hidden" name="price_limit" value="{{ price_limit }}">
+          <button type="submit">Викликати функцію</button>
+        </form>
+        <div class="table-wrap result-table"><table>
+          <thead><tr><th>Результат dbo.BestSellingGoods</th></tr></thead>
+          <tbody>{% for row in best_sellers %}<tr><td>{{ row.ProductName }}</td></tr>
+          {% else %}<tr><td class="empty">Немає результату</td></tr>{% endfor %}</tbody>
+        </table></div>
+      </article>
+
+      <article class="card exception-card">
+        <p class="eyebrow">Завдання 4 · виключення SQL Server</p>
+        <h2>Перевірити обробку помилки</h2>
+        <p class="muted">Кнопка викликає dbo.usp_demo_user_exception, яка генерує серверний THROW 51001.</p>
+        <form method="post" action="{{ url_for('actions') }}">
+          <input type="hidden" name="action" value="demo_exception">
+          <input type="hidden" name="price_limit" value="{{ price_limit }}">
+          <input type="hidden" name="worker_name" value="{{ worker_name }}">
+          <button class="button-danger" type="submit">Викликати демонстраційне виключення</button>
+        </form>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
